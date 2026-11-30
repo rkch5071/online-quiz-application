@@ -4,41 +4,245 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Online Quiz Application</title>
-    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #ccc;
+        }
+
+        h1 {
+            color: #3730a3;
+        }
+
+        #question {
+            font-size: 21px;
+            margin: 25px 0;
+        }
+
+        .option {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #aaa;
+            border-radius: 7px;
+            background: #f8fafc;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .option.selected {
+            background: #c7d2fe;
+            border-color: #3730a3;
+        }
+
+        button {
+            padding: 11px 20px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 7px;
+            background: #3730a3;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #result {
+            font-size: 22px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
 </head>
+
 <body>
 
 <div class="container">
+
     <h1>Online Quiz Application</h1>
-    <p class="subtitle">Test Your Knowledge!</p>
 
-    <div id="start-screen">
-        <h2>Welcome to the Quiz</h2>
-        <p>Are you ready to test your knowledge?</p>
-        <button onclick="startQuiz()">Start Quiz</button>
-    </div>
+    <p id="progress"></p>
 
-    <div id="quiz-screen" class="hide">
-        <div class="info">
-            <span id="question-number"></span>
-            <span id="timer">Time: 30s</span>
-        </div>
+    <h2 id="question"></h2>
 
-        <h2 id="question"></h2>
-        <div id="answer-buttons"></div>
+    <div id="options"></div>
 
-        <button id="next-btn" onclick="nextQuestion()" disabled>
-            Next Question
+    <div>
+        <button id="previousBtn" onclick="previousQuestion()">
+            Previous
+        </button>
+
+        <button id="nextBtn" onclick="nextQuestion()">
+            Next
+        </button>
+
+        <button id="submitBtn" onclick="submitQuiz()">
+            Submit Quiz
         </button>
     </div>
 
-    <div id="result-screen" class="hide">
-        <h2>Quiz Completed!</h2>
-        <p id="score"></p>
-        <button onclick="restartQuiz()">Play Again</button>
-    </div>
+    <p id="result"></p>
+
 </div>
 
-<script src="script.js"></script>
+<script>
+
+const questions = [
+    {
+        question: "What does HTML stand for?",
+        options: [
+            "Hyper Text Markup Language",
+            "High Text Machine Language",
+            "Hyper Tool Multi Language",
+            "None of these"
+        ],
+        answer: 0
+    },
+    {
+        question: "Which language is used for styling web pages?",
+        options: ["HTML", "CSS", "C++", "Python"],
+        answer: 1
+    },
+    {
+        question: "Which language is used for web interactivity?",
+        options: ["JavaScript", "HTML", "CSS", "SQL"],
+        answer: 0
+    },
+    {
+        question: "Which tag creates a paragraph?",
+        options: ["<h1>", "<p>", "<br>", "<div>"],
+        answer: 1
+    },
+    {
+        question: "Which tag creates a hyperlink?",
+        options: ["<img>", "<a>", "<p>", "<link>"],
+        answer: 1
+    },
+    {
+        question: "Which symbol is used for comments in HTML?",
+        options: ["//", "/* */", "<!-- -->", "#"],
+        answer: 2
+    },
+    {
+        question: "Which tag is used to insert an image?",
+        options: ["<image>", "<img>", "<picture>", "<src>"],
+        answer: 1
+    },
+    {
+        question: "Which attribute specifies an image path?",
+        options: ["href", "src", "alt", "link"],
+        answer: 1
+    },
+    {
+        question: "Which tag creates the largest heading?",
+        options: ["<h6>", "<head>", "<h1>", "<title>"],
+        answer: 2
+    },
+    {
+        question: "Which tag is used for a line break?",
+        options: ["<p>", "<br>", "<hr>", "<div>"],
+        answer: 1
+    }
+];
+
+let currentQuestion = 0;
+let userAnswers = new Array(questions.length).fill(null);
+
+function loadQuestion() {
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("progress").innerText =
+        "Question " + (currentQuestion + 1) +
+        " of " + questions.length;
+
+    document.getElementById("question").innerText = q.question;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.innerText = option;
+
+        if (userAnswers[currentQuestion] === index) {
+            button.classList.add("selected");
+        }
+
+        button.onclick = function() {
+            userAnswers[currentQuestion] = index;
+            loadQuestion();
+        };
+
+        optionsDiv.appendChild(button);
+    });
+
+    document.getElementById("previousBtn").disabled =
+        currentQuestion === 0;
+
+    document.getElementById("nextBtn").disabled =
+        currentQuestion === questions.length - 1;
+
+}
+
+function previousQuestion() {
+
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion();
+    }
+
+}
+
+function nextQuestion() {
+
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+    }
+
+}
+
+function submitQuiz() {
+
+    let score = 0;
+
+    questions.forEach((q, index) => {
+        if (userAnswers[index] === q.answer) {
+            score++;
+        }
+    });
+
+    document.getElementById("result").innerText =
+        "Your Score: " + score + " / " + questions.length;
+
+}
+
+loadQuestion();
+
+</script>
+
 </body>
 </html>
+            
+    
